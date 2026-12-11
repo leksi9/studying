@@ -217,10 +217,12 @@ def tg(method, fields, files=None):
 
 
 def send_post(chat_id, post):
-    tg("sendPhoto", {"chat_id": chat_id, "caption": post["caption"]},
-       {"photo": ("cover.jpg", (OUT / post["cover"]).read_bytes())})
+    """Обложка с подписью + PDF. Возвращает message_id обложки (для ссылок в дайджесте)."""
+    res = tg("sendPhoto", {"chat_id": chat_id, "caption": post["caption"]},
+             {"photo": ("cover.jpg", (OUT / post["cover"]).read_bytes())})
     tg("sendDocument", {"chat_id": chat_id},
        {"document": (post["filename"], (OUT / post["file"]).read_bytes())})
+    return res["result"]["message_id"]
 
 
 # ---------- команды ----------
@@ -228,7 +230,8 @@ def send_post(chat_id, post):
 # state/published.json:
 #   published — уже в канале; skipped — «Не публиковать»;
 #   pending   — превью отправлено админу, ждём кнопку: {id: {"pdf", "chat", "msg"}};
-#   offset    — номер следующего апдейта для getUpdates.
+#   offset    — номер следующего апдейта для getUpdates;
+#   log       — что и когда вышло в канал: [{"pdf", "kind", "title", "msg", "date"}] (для дайджеста).
 # Варианты ОГЭ (kind == "variant") этим ботом не предлагаются — они выходят по расписанию (tg_variants.py).
 
 AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr"}
@@ -236,7 +239,7 @@ AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr"}
 
 def load_state():
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    for k, v in (("published", []), ("skipped", []), ("pending", {}), ("offset", 0)):
+    for k, v in (("published", []), ("skipped", []), ("pending", {}), ("offset", 0), ("log", [])):
         st.setdefault(k, v)
     return st
 
@@ -329,8 +332,11 @@ def poll():
             continue
         pdf = entry["pdf"]
         if action == "p" and pdf in catalog and (ROOT / pdf).exists():
-            send_post(channel, post_files(catalog[pdf]))
+            it = catalog[pdf]
+            msg = send_post(channel, post_files(it))
             st["published"].append(pdf)
+            st["log"].append({"pdf": pdf, "kind": it["kind"], "title": it["title"], "msg": msg,
+                              "date": time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))})
             mark(entry, "✅ Опубликовано в канале")
             print(f"Опубликовано: {pdf}")
         elif action == "p":
