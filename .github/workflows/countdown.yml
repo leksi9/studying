@@ -1,0 +1,28 @@
+name: Telegram — отсчёт до ОГЭ
+
+# Каждый день в 9:17 по Москве (6:17 UTC); пост выходит по понедельникам
+# и ежедневно в последнюю неделю перед экзаменом — решает tools/tg_countdown.py.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Опубликовать сейчас, даже если не понедельник"
+        type: boolean
+        default: false
+
+jobs:
+  countdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/tg_countdown.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          COUNTDOWN_FORCE: ${{ inputs.force && '1' || '0' }}
