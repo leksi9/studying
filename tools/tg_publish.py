@@ -11,7 +11,9 @@ import json
 import os
 import re
 import sys
+import time
 import uuid
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -174,10 +176,27 @@ def tg(method, fields, files=None):
     body += f"--{boundary}--\r\n".encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=bytes(body),
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        res = json.load(r)
+    # Связь с api.telegram.org иногда рвётся (Connection reset) — повторяем с паузой.
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                res = json.load(r)
+            break
+        except urllib.error.HTTPError as e:
+            res = json.loads(e.read() or b"{}")
+            wait = res.get("parameters", {}).get("retry_after")
+            if e.code == 429 and wait and attempt < 5:
+                time.sleep(int(wait) + 1)
+                continue
+            raise RuntimeError(f"{method}: {e.code} {res}")
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if attempt == 5:
+                raise
+            print(f"{method}: {e} — повтор через {3 * 2 ** attempt} с")
+            time.sleep(3 * 2 ** attempt)
     if not res.get("ok"):
         raise RuntimeError(f"{method}: {res}")
+    time.sleep(1)  # не спамим API: пауза между сообщениями
     return res
 
 
