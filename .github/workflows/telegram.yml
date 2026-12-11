@@ -9,6 +9,7 @@ on:
       - "docs/**.pdf"
       - "t/**/kartochki.pdf"
       - "dz/**.pdf"
+      - "oge/**.pdf"
       - "index.html"
       - "dz/index.html"
   workflow_dispatch:

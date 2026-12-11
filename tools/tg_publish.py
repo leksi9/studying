@@ -58,7 +58,9 @@ def parse_catalog():
             body = m.group("body")
             get = lambda cls: clean((re.search(rf'class="{cls}">(.*?)</div>', body, re.S) or [None, ""])[1])
             href = m.group("href")
-            if href.endswith(".pdf"):
+            if href.startswith("oge/") and href.endswith(".pdf"):
+                kind, pdf, page = "variant", href, None
+            elif href.endswith(".pdf"):
                 kind, pdf, page = "konspekt", href, None
             elif href.startswith("t/") and href.endswith("index.html"):
                 kind, pdf, page = "kartochki", href.replace("index.html", "kartochki.pdf"), SITE + href.replace("index.html", "")
@@ -97,7 +99,7 @@ def split_grade(desc, fallback):
 
 
 def tags(item, grade_text):
-    t = {"konspekt": ["#конспект"], "kartochki": ["#карточки"], "dz": ["#дз"]}[item["kind"]]
+    t = {"konspekt": ["#конспект"], "kartochki": ["#карточки"], "dz": ["#дз"], "variant": ["#вариант"]}[item["kind"]]
     t += SUBJECTS.get(item["subject"], ["#математика"])
     nums = grade_numbers(grade_text)
     t += [f"#{n}класс" for n in nums]
@@ -128,6 +130,12 @@ def build_caption(item):
         if pages:
             inside.append(f"{pages.group(1)} стр.")
         parts = [f"{item['title']} — конспект", sentence(content), " ".join(inside) + f"\n{grade}".rstrip()]
+    elif item["kind"] == "variant":
+        grade, content = split_grade(item["desc"], item["grade"])
+        pages = re.search(r"(\d+)\s*стр", item["meta"])
+        parts = [f"ОГЭ по математике — {item['title'][:1].lower() + item['title'][1:]}",
+                 sentence(content) + (f" {pages.group(1)} стр., можно распечатать и решать на время." if pages else ""),
+                 grade]
     elif item["kind"] == "kartochki":
         grade = item["grade"]
         n = re.search(r"(\d+)\s*шт", item["meta"])
@@ -226,7 +234,8 @@ def prepare():
     catalog = parse_catalog()
     new = [it for p, it in catalog.items() if p not in published and (ROOT / p).exists()]
     for p in sorted(set(str(x.relative_to(ROOT)) for x in list((ROOT / "docs").glob("*.pdf"))
-                        + list((ROOT / "dz").glob("*.pdf")) + list((ROOT / "t").glob("*/kartochki.pdf")))):
+                        + list((ROOT / "dz").glob("*.pdf")) + list((ROOT / "t").glob("*/kartochki.pdf"))
+                        + list((ROOT / "oge").glob("*.pdf")))):
         if p not in published and p not in catalog:
             print(f"Пропускаю {p}: нет описания в каталоге (index.html / dz/index.html)")
     if not new:
