@@ -10,6 +10,7 @@ on:
       - "t/**/kartochki.pdf"
       - "dz/**.pdf"
       - "oge/**.pdf"
+      - "kr/**.pdf"
       - "index.html"
       - "dz/index.html"
   workflow_dispatch:
