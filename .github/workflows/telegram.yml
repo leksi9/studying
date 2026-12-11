@@ -11,6 +11,7 @@ on:
       - "t/**/kartochki.pdf"
       - "dz/**.pdf"
       - "kr/**.pdf"
+      - "oge-n/**.pdf"
       - "index.html"
       - "dz/index.html"
   workflow_dispatch:

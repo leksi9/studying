@@ -60,6 +60,8 @@ def parse_catalog():
             href = m.group("href")
             if href.startswith("oge/") and href.endswith(".pdf"):
                 kind, pdf, page = "variant", href, None
+            elif href.startswith("oge-n/") and href.endswith(".pdf"):
+                kind, pdf, page = "nomer", href, None
             elif href.startswith("kr/") and href.endswith(".pdf"):
                 kind, pdf, page = "kr", href, None
             elif href.endswith(".pdf"):
@@ -101,7 +103,7 @@ def split_grade(desc, fallback):
 
 
 def tags(item, grade_text):
-    t = {"konspekt": ["#конспект"], "kartochki": ["#карточки"], "dz": ["#дз"], "variant": ["#вариант"], "kr": ["#контрольная"]}[item["kind"]]
+    t = {"konspekt": ["#конспект"], "kartochki": ["#карточки"], "dz": ["#дз"], "variant": ["#вариант"], "kr": ["#контрольная"], "nomer": ["#огэпономерам"]}[item["kind"]]
     t += SUBJECTS.get(item["subject"], ["#математика"])
     nums = grade_numbers(grade_text)
     t += [f"#{n}класс" for n in nums]
@@ -137,6 +139,12 @@ def build_caption(item):
         pages = re.search(r"(\d+)\s*стр", item["meta"])
         parts = [f"ОГЭ по математике — {item['title'][:1].lower() + item['title'][1:]}",
                  sentence(content) + (f" {pages.group(1)} стр., можно распечатать и решать на время." if pages else ""),
+                 grade]
+    elif item["kind"] == "nomer":
+        grade, content = split_grade(item["desc"], item["grade"])
+        pages = re.search(r"(\d+)\s*стр", item["meta"])
+        parts = [f"🎯 ОГЭ по номерам — {item['title']}",
+                 sentence(content) + (f" {pages.group(1)} стр." if pages else ""),
                  grade]
     elif item["kind"] == "kr":
         grade, content = split_grade(item["desc"], item["grade"])
@@ -234,7 +242,7 @@ def send_post(chat_id, post):
 #   log       — что и когда вышло в канал: [{"pdf", "kind", "title", "msg", "date"}] (для дайджеста).
 # Варианты ОГЭ (kind == "variant") этим ботом не предлагаются — они выходят по расписанию (tg_variants.py).
 
-AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr"}
+AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr", "nomer"}
 
 
 def load_state():
