@@ -224,69 +224,128 @@ def send_post(chat_id, post):
 
 
 # ---------- команды ----------
+#
+# state/published.json:
+#   published — уже в канале; skipped — «Не публиковать»;
+#   pending   — превью отправлено админу, ждём кнопку: {id: {"pdf", "chat", "msg"}};
+#   offset    — номер следующего апдейта для getUpdates.
+# Варианты ОГЭ (kind == "variant") этим ботом не предлагаются — они выходят по расписанию (tg_variants.py).
+
+AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr"}
+
 
 def load_state():
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"published": []}
+    st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    for k, v in (("published", []), ("skipped", []), ("pending", {}), ("offset", 0)):
+        st.setdefault(k, v)
+    return st
 
 
-def set_output(key, value):
-    path = os.environ.get("GITHUB_OUTPUT")
-    if path:
-        with open(path, "a") as f:
-            f.write(f"{key}={value}\n")
-    print(f"{key}={value}")
+def save_state(st):
+    STATE.parent.mkdir(exist_ok=True)
+    STATE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def short_id(pdf):
+    import hashlib
+    return hashlib.sha1(pdf.encode()).hexdigest()[:10]
+
+
+def post_files(item):
+    """Обложка + PDF для одного материала (во временной папке out/)."""
+    OUT.mkdir(exist_ok=True)
+    sid = short_id(item["pdf"])
+    cover, file = f"cover-{sid}.jpg", f"file-{sid}.pdf"
+    render_cover(ROOT / item["pdf"], OUT / cover)
+    (OUT / file).write_bytes((ROOT / item["pdf"]).read_bytes())
+    filename = Path(item["pdf"]).name if item["kind"] != "kartochki" else f"kartochki-{Path(item['pdf']).parent.name}.pdf"
+    return dict(pdf=item["pdf"], caption=build_caption(item), cover=cover, file=file, filename=filename)
+
+
+def buttons(sid):
+    return json.dumps({"inline_keyboard": [[
+        {"text": "✅ Опубликовать", "callback_data": f"p:{sid}"},
+        {"text": "⏭ Не публиковать", "callback_data": f"s:{sid}"},
+    ]]})
 
 
 def prepare():
-    published = set(load_state()["published"])
+    """Новые материалы → превью админу, под каждым кнопки."""
+    st = load_state()
+    seen = set(st["published"]) | set(st["skipped"]) | {v["pdf"] for v in st["pending"].values()}
     catalog = parse_catalog()
-    new = [it for p, it in catalog.items() if p not in published and (ROOT / p).exists()]
-    for p in sorted(set(str(x.relative_to(ROOT)) for x in list((ROOT / "docs").glob("*.pdf"))
-                        + list((ROOT / "dz").glob("*.pdf")) + list((ROOT / "t").glob("*/kartochki.pdf"))
-                        + list((ROOT / "oge").glob("*.pdf")))):
-        if p not in published and p not in catalog:
-            print(f"Пропускаю {p}: нет описания в каталоге (index.html / dz/index.html)")
+    new = [it for p, it in catalog.items()
+           if it["kind"] in AUTO_KINDS and p not in seen and (ROOT / p).exists()]
     if not new:
-        set_output("count", 0)
+        print("Новых материалов нет")
         return
-    batch, rest = new[:MAX_PER_RUN], new[MAX_PER_RUN:]
-    OUT.mkdir(exist_ok=True)
-    posts = []
-    for i, it in enumerate(batch):
-        cover, file = f"cover-{i}.jpg", f"file-{i}.pdf"
-        render_cover(ROOT / it["pdf"], OUT / cover)
-        (OUT / file).write_bytes((ROOT / it["pdf"]).read_bytes())
-        filename = Path(it["pdf"]).name if it["kind"] != "kartochki" else f"kartochki-{Path(it['pdf']).parent.name}.pdf"
-        posts.append(dict(pdf=it["pdf"], caption=build_caption(it), cover=cover, file=file, filename=filename))
-    (OUT / "manifest.json").write_text(json.dumps(posts, ensure_ascii=False, indent=1), encoding="utf-8")
-
     admin = os.environ["TELEGRAM_ADMIN_ID"]
-    tg("sendMessage", {"chat_id": admin, "text": f"Новые материалы для канала: {len(posts)}. Превью ниже ↓"})
-    for post in posts:
-        send_post(admin, post)
-    note = f"\n\nЕщё {len(rest)} материалов будут в следующей пачке." if rest else ""
     tg("sendMessage", {"chat_id": admin,
-                       "text": "Всё верно? Открой ссылку → Review deployments → Approve, и посты уйдут в канал. "
-                               "Reject — ничего не публиковать." + note + "\n\n" + os.environ.get("RUN_URL", "")})
-    set_output("count", len(posts))
+                       "text": f"Новые материалы: {len(new)}. Под каждым выбери, публиковать ли. "
+                               "Отметка появится в течение ~10 минут."})
+    for it in new:
+        post = post_files(it)
+        sid = short_id(it["pdf"])
+        tg("sendDocument", {"chat_id": admin}, {"document": (post["filename"], (OUT / post["file"]).read_bytes())})
+        res = tg("sendPhoto", {"chat_id": admin, "caption": post["caption"], "reply_markup": buttons(sid)},
+                 {"photo": ("cover.jpg", (OUT / post["cover"]).read_bytes())})
+        st["pending"][sid] = {"pdf": it["pdf"], "chat": admin, "msg": res["result"]["message_id"]}
+        save_state(st)
 
 
-def publish():
-    posts = json.loads((OUT / "manifest.json").read_text(encoding="utf-8"))
-    state = load_state()
+def mark(entry, text):
+    """Убрать кнопки у превью и дописать итог в подпись."""
+    try:
+        tg("editMessageReplyMarkup", {"chat_id": entry["chat"], "message_id": entry["msg"],
+                                      "reply_markup": json.dumps({"inline_keyboard": []})})
+        tg("sendMessage", {"chat_id": entry["chat"], "text": text,
+                           "reply_parameters": json.dumps({"message_id": entry["msg"]})})
+    except Exception as e:  # превью могли удалить — не страшно
+        print(f"Не удалось отметить превью: {e}")
+
+
+def poll():
+    """Забрать нажатия кнопок и выполнить их."""
+    st = load_state()
+    admin = str(os.environ["TELEGRAM_ADMIN_ID"])
     channel = os.environ["TELEGRAM_CHANNEL_ID"]
-    for post in posts:
-        send_post(channel, post)
-        state["published"].append(post["pdf"])
-        STATE.parent.mkdir(exist_ok=True)
-        STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"Опубликовано: {post['pdf']}")
+    res = tg("getUpdates", {"offset": st["offset"], "timeout": 0,
+                            "allowed_updates": json.dumps(["callback_query"])})
+    catalog = parse_catalog()
+    for upd in res["result"]:
+        st["offset"] = upd["update_id"] + 1
+        cq = upd.get("callback_query")
+        if not cq:
+            continue
+        try:
+            tg("answerCallbackQuery", {"callback_query_id": cq["id"], "text": "Принято"})
+        except Exception:
+            pass  # запрос мог устареть — это нормально
+        if str(cq["from"]["id"]) != admin:
+            continue
+        action, _, sid = cq.get("data", "").partition(":")
+        entry = st["pending"].pop(sid, None)
+        if not entry:
+            continue
+        pdf = entry["pdf"]
+        if action == "p" and pdf in catalog and (ROOT / pdf).exists():
+            send_post(channel, post_files(catalog[pdf]))
+            st["published"].append(pdf)
+            mark(entry, "✅ Опубликовано в канале")
+            print(f"Опубликовано: {pdf}")
+        elif action == "p":
+            mark(entry, "⚠️ Файла больше нет в репозитории — не опубликовано")
+        else:
+            st["skipped"].append(pdf)
+            mark(entry, "⏭ Не публикуем")
+            print(f"Пропущено: {pdf}")
+        save_state(st)
+    save_state(st)
 
 
 def init_state():
     """Отметить всё, что уже есть в каталоге, как опубликованное."""
-    STATE.parent.mkdir(exist_ok=True)
-    STATE.write_text(json.dumps({"published": sorted(parse_catalog())}, ensure_ascii=False, indent=1), encoding="utf-8")
+    save_state({"published": sorted(parse_catalog())})
 
 
 def preview():
@@ -296,4 +355,4 @@ def preview():
 
 
 if __name__ == "__main__":
-    {"prepare": prepare, "publish": publish, "init-state": init_state, "preview": preview}[sys.argv[1]]()
+    {"prepare": prepare, "poll": poll, "init-state": init_state, "preview": preview}[sys.argv[1]]()

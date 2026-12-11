@@ -1,7 +1,8 @@
 name: Telegram — новые материалы
 
-# После пуша с новыми PDF бот шлёт превью в личку админу.
-# Публикация в канал — только после Approve (окружение telegram с Required reviewers).
+# После пуша с новыми PDF бот шлёт превью в личку админу, под каждым — кнопки
+# «Опубликовать» / «Не публиковать». Нажатия обрабатывает telegram-poll.yml.
+# Варианты ОГЭ сюда не попадают: они выходят по расписанию.
 on:
   push:
     branches: [main]
@@ -9,14 +10,13 @@ on:
       - "docs/**.pdf"
       - "t/**/kartochki.pdf"
       - "dz/**.pdf"
-      - "oge/**.pdf"
       - "kr/**.pdf"
       - "index.html"
       - "dz/index.html"
   workflow_dispatch:
 
 concurrency:
-  group: telegram
+  group: tg-state
   cancel-in-progress: false
 
 permissions:
@@ -25,8 +25,6 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    outputs:
-      count: ${{ steps.prep.outputs.count }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -37,44 +35,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pypdfium2 pillow
-      - id: prep
-        run: python tools/tg_publish.py prepare
+      - run: python tools/tg_publish.py prepare
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      - if: steps.prep.outputs.count != '0'
-        uses: actions/upload-artifact@v4
-        with:
-          name: posts
-          path: out/
-          retention-days: 7
-
-  publish:
-    needs: prepare
-    if: needs.prepare.outputs.count != '0'
-    runs-on: ubuntu-latest
-    environment: telegram
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: tg-state
-          path: state
-      - uses: actions/download-artifact@v4
-        with:
-          name: posts
-          path: out
-      - run: python tools/tg_publish.py publish
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-      - name: Сохранить список опубликованного
+      - name: Сохранить состояние
         if: always()
         working-directory: state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add published.json
-          git diff --cached --quiet || git commit -m "Опубликовано в Telegram"
-          git push origin HEAD:tg-state
+          git add -A
+          git diff --cached --quiet || git commit -m "Превью отправлены"
+          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state

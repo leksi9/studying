@@ -1,0 +1,47 @@
+name: Telegram — кнопки публикации
+
+# Каждые 10 минут забирает нажатия «Опубликовать» / «Не публиковать» под превью
+# и выполняет их. GitHub может запускать расписание с задержкой в несколько минут.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: tg-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: tg-state
+          path: state
+      - name: Есть ли что ждать
+        id: check
+        run: python -c "import json,sys; s=json.load(open('state/published.json')); print('pending=' + ('1' if s.get('pending') else '0'))" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.pending == '1'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.check.outputs.pending == '1'
+        run: pip install pypdfium2 pillow && python tools/tg_publish.py poll
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      - name: Сохранить состояние
+        if: always() && steps.check.outputs.pending == '1'
+        working-directory: state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Обработаны кнопки публикации"
+          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state

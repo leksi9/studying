@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: telegram-quiz
+  group: tg-state
   cancel-in-progress: false
 
 permissions:
@@ -37,4 +37,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add quiz-posted.json
           git diff --cached --quiet || git commit -m "Викторина опубликована"
-          git push origin HEAD:tg-state
+          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state
