@@ -23,5 +23,25 @@
   "docs/konspekt-odnochleny.pdf",
   "docs/konspekt-mnogochleny.pdf",
   "docs/konspekt-fsu.pdf"
- ]
+ ],
+ "skipped": [],
+ "pending": {
+  "3f243cc4bf": {
+   "pdf": "docs/konspekt-drobno-racionalnye-uravneniya.pdf",
+   "chat": "416843780",
+   "msg": 42
+  },
+  "a2643d995d": {
+   "pdf": "kr/kr-kvadratnye-uravneniya.pdf",
+   "chat": "416843780",
+   "msg": 44
+  },
+  "3035176a3e": {
+   "pdf": "oge-n/oge-11-grafiki.pdf",
+   "chat": "416843780",
+   "msg": 46
+  }
+ },
+ "offset": 0,
+ "log": []
 }
