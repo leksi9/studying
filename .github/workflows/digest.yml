@@ -3,7 +3,7 @@ name: Telegram — дайджест недели
 # Воскресенье, 18:43 по Москве (15:43 UTC): что вышло в канале за неделю.
 on:
   schedule:
-    - cron: "43 15 * * 0"
+    - cron: "42 15 * * 0"
   workflow_dispatch:
 
 jobs:
