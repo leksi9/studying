@@ -383,5 +383,28 @@ def preview():
         print(build_caption(it), "\n" + "-" * 40)
 
 
+def publish_now():
+    """Опубликовать указанный PDF сразу, без кнопки: python tools/tg_publish.py publish <путь.pdf>."""
+    pdf = sys.argv[2].strip()
+    st = load_state()
+    catalog = parse_catalog()
+    if pdf not in catalog or not (ROOT / pdf).exists():
+        sys.exit(f"Нет в каталоге сайта: {pdf}")
+    it = catalog[pdf]
+    msg = send_post(os.environ["TELEGRAM_CHANNEL_ID"], post_files(it))
+    if pdf not in st["published"]:
+        st["published"].append(pdf)
+    st["log"].append({"pdf": pdf, "kind": it["kind"], "title": it["title"], "msg": msg,
+                      "date": time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))})
+    for sid in [k for k, e in st["pending"].items() if e["pdf"] == pdf]:
+        entry = st["pending"].pop(sid)
+        try:
+            mark(entry, "✅ Опубликовано в канале")
+        except Exception as e:
+            print("Не удалось обновить превью:", e)
+    save_state(st)
+    print(f"Опубликовано: {pdf}")
+
+
 if __name__ == "__main__":
-    {"prepare": prepare, "poll": poll, "init-state": init_state, "preview": preview}[sys.argv[1]]()
+    {"prepare": prepare, "poll": poll, "init-state": init_state, "preview": preview, "publish": publish_now}[sys.argv[1]]()
