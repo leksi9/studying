@@ -22,7 +22,8 @@
   "t/trigonometriya/kartochki.pdf",
   "docs/konspekt-odnochleny.pdf",
   "docs/konspekt-mnogochleny.pdf",
-  "docs/konspekt-fsu.pdf"
+  "docs/konspekt-fsu.pdf",
+  "oge-n/oge-11-grafiki.pdf"
  ],
  "skipped": [],
  "pending": {
@@ -35,11 +36,6 @@
    "pdf": "kr/kr-kvadratnye-uravneniya.pdf",
    "chat": "416843780",
    "msg": 44
-  },
-  "3035176a3e": {
-   "pdf": "oge-n/oge-11-grafiki.pdf",
-   "chat": "416843780",
-   "msg": 46
   },
   "6f84a5b3a9": {
    "pdf": "ege-n/ege-04-veroyatnosti.pdf",
@@ -63,5 +59,13 @@
   }
  },
  "offset": 479597858,
- "log": []
+ "log": [
+  {
+   "pdf": "oge-n/oge-11-grafiki.pdf",
+   "kind": "nomer",
+   "title": "№11. Графики функций",
+   "msg": 56,
+   "date": "2026-12-12"
+  }
+ ]
 }
