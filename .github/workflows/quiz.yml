@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "1 14 * * 2,4,6"
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Опубликовать, даже если сегодня квиз уже был"
+        type: boolean
+        default: false
 
 concurrency:
   group: tg-state
@@ -27,7 +32,7 @@ jobs:
           since=$(date -u -d "$(TZ=Europe/Moscow date +%F) 00:00 +0300" +%FT%TZ)
           n=$(gh api "repos/${{ github.repository }}/actions/workflows/quiz.yml/runs?status=success&created=>=$since" --jq '.total_count')
           echo "Успешных запусков сегодня: $n"
-          if [ "$n" != "0" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" != "0" ] && [ "${{ inputs.force }}" != "true" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != '1'
       - uses: actions/checkout@v4
