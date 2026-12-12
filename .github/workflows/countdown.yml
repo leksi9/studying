@@ -4,7 +4,7 @@ name: Telegram — отсчёт до ОГЭ
 # и ежедневно в последнюю неделю перед экзаменом — решает tools/tg_countdown.py.
 on:
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "16 6 * * *"
   workflow_dispatch:
     inputs:
       force:
