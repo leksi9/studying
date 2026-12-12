@@ -1,9 +1,8 @@
 name: Telegram — дайджест недели
 
 # Воскресенье, 18:43 по Москве (15:43 UTC): что вышло в канале за неделю.
+# Запускает cron-job.org. Расписание GitHub убрано: оно срабатывало с опозданием на часы.
 on:
-  schedule:
-    - cron: "42 15 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +22,8 @@ jobs:
           since=$(date -u -d "$(TZ=Europe/Moscow date +%F) 00:00 +0300" +%FT%TZ)
           n=$(gh api "repos/${{ github.repository }}/actions/workflows/digest.yml/runs?status=success&created=>=$since" --jq '.total_count')
           echo "Успешных запусков сегодня: $n"
+          dow=$(TZ=Europe/Moscow date +%u)
+          case " 7 " in *" $dow "*) ;; *) if true; then echo "Сегодня (день $dow) не по расписанию — пропускаю"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi;; esac
           if [ "$n" != "0" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != '1'

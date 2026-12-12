@@ -1,9 +1,8 @@
 name: Telegram — викторины
 
 # Вт, чт, сб в 17:00 по Москве (14:00 UTC). GitHub может запустить с опозданием на несколько минут.
+# Запускает cron-job.org. Расписание GitHub убрано: оно срабатывало с опозданием на часы.
 on:
-  schedule:
-    - cron: "1 14 * * 2,4,6"
   workflow_dispatch:
     inputs:
       force:
@@ -32,6 +31,8 @@ jobs:
           since=$(date -u -d "$(TZ=Europe/Moscow date +%F) 00:00 +0300" +%FT%TZ)
           n=$(gh api "repos/${{ github.repository }}/actions/workflows/quiz.yml/runs?status=success&created=>=$since" --jq '.total_count')
           echo "Успешных запусков сегодня: $n"
+          dow=$(TZ=Europe/Moscow date +%u)
+          case " 2 4 6 " in *" $dow "*) ;; *) if [ "${{ inputs.force }}" != "true" ]; then echo "Сегодня (день $dow) не по расписанию — пропускаю"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi;; esac
           if [ "$n" != "0" ] && [ "${{ inputs.force }}" != "true" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != '1'
