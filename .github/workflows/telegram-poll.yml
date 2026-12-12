@@ -4,7 +4,7 @@ name: Telegram — кнопки публикации
 # и выполняет их. GitHub может запускать расписание с задержкой в несколько минут.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3-59/10 * * * *"
   workflow_dispatch:
 
 concurrency:
