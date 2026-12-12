@@ -328,8 +328,11 @@ def poll():
     st = load_state()
     admin = str(os.environ["TELEGRAM_ADMIN_ID"])
     channel = os.environ["TELEGRAM_CHANNEL_ID"]
-    res = tg("getUpdates", {"offset": st["offset"], "timeout": 0,
+    # Берём все неподтверждённые апдейты без offset: сохранённый offset мог оказаться больше
+    # новых update_id (Telegram иногда начинает нумерацию заново) — тогда нажатия молча терялись.
+    res = tg("getUpdates", {"timeout": 0, "limit": 100,
                             "allowed_updates": json.dumps(["callback_query"])})
+    print(f"Апдейтов получено: {len(res['result'])}")
     catalog = parse_catalog()
     for upd in res["result"]:
         st["offset"] = upd["update_id"] + 1
@@ -361,7 +364,11 @@ def poll():
             st["skipped"].append(pdf)
             mark(entry, "⏭ Не публикуем")
             print(f"Пропущено: {pdf}")
-        save_state(st)
+    if res["result"]:
+        try:  # подтверждаем обработанные, чтобы Telegram их больше не отдавал
+            tg("getUpdates", {"offset": res["result"][-1]["update_id"] + 1, "timeout": 0, "limit": 1})
+        except Exception as e:
+            print("Не удалось подтвердить апдейты:", e)
     save_state(st)
 
 
