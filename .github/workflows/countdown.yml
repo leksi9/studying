@@ -12,15 +12,32 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   countdown:
     runs-on: ubuntu-latest
     steps:
+      - name: Уже публиковали сегодня?
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # cron-job.org и расписание GitHub могут сработать оба — второй запуск за день пропускаем
+          since=$(date -u -d "$(TZ=Europe/Moscow date +%F) 00:00 +0300" +%FT%TZ)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/countdown.yml/runs?status=success&created=>=$since" --jq '.total_count')
+          echo "Успешных запусков сегодня: $n"
+          if [ "$n" != "0" ] && [ "${{ inputs.force }}" != "true" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip != '1'
       - uses: actions/setup-python@v5
+        if: steps.guard.outputs.skip != '1'
         with:
           python-version: "3.12"
       - run: python tools/tg_countdown.py
+        if: steps.guard.outputs.skip != '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
