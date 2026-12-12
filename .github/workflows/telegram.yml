@@ -12,6 +12,7 @@ on:
       - "dz/**.pdf"
       - "kr/**.pdf"
       - "oge-n/**.pdf"
+      - "ege-n/**.pdf"
       - "index.html"
       - "dz/index.html"
   workflow_dispatch:
