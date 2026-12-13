@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       pdf:
-        description: "Опубликовать этот PDF сразу, без кнопки (например oge-n/oge-11-grafiki.pdf)"
+        description: "PDF для публикации без кнопки (например oge-n/oge-11-grafiki.pdf)"
+        required: false
+        default: ""
+      at:
+        description: "Когда опубликовать, МСК, ГГГГ-ММ-ДДTЧЧ:ММ (пусто — сейчас)"
         required: false
         default: ""
 
@@ -29,7 +33,7 @@ jobs:
           path: state
       - name: Есть ли что ждать
         id: check
-        run: python -c "import json,sys; s=json.load(open('state/published.json')); print('pending=' + ('1' if s.get('pending') or '${{ inputs.pdf }}' else '0'))" >> "$GITHUB_OUTPUT"
+        run: python -c "import json,sys; s=json.load(open('state/published.json')); print('pending=' + ('1' if s.get('pending') or s.get('scheduled') or '${{ inputs.pdf }}' else '0'))" >> "$GITHUB_OUTPUT"
       - if: steps.check.outputs.pending == '1'
         uses: actions/setup-python@v5
         with:
@@ -37,7 +41,9 @@ jobs:
       - if: steps.check.outputs.pending == '1'
         run: |
           pip install pypdfium2 pillow
-          if [ -n "${{ inputs.pdf }}" ]; then python tools/tg_publish.py publish "${{ inputs.pdf }}"; else python tools/tg_publish.py poll; fi
+          if [ -n "${{ inputs.pdf }}" ] && [ -n "${{ inputs.at }}" ]; then python tools/tg_publish.py schedule "${{ inputs.pdf }}" "${{ inputs.at }}";
+          elif [ -n "${{ inputs.pdf }}" ]; then python tools/tg_publish.py publish "${{ inputs.pdf }}";
+          else python tools/tg_publish.py poll; fi
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}

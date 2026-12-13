@@ -255,7 +255,7 @@ AUTO_KINDS = {"konspekt", "kartochki", "dz", "kr", "nomer", "ege-nomer"}
 
 def load_state():
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
-    for k, v in (("published", []), ("skipped", []), ("pending", {}), ("offset", 0), ("log", [])):
+    for k, v in (("published", []), ("skipped", []), ("pending", {}), ("offset", 0), ("log", []), ("scheduled", [])):
         st.setdefault(k, v)
     return st
 
@@ -330,6 +330,7 @@ def poll():
     channel = os.environ["TELEGRAM_CHANNEL_ID"]
     # Берём все неподтверждённые апдейты без offset: сохранённый offset мог оказаться больше
     # новых update_id (Telegram иногда начинает нумерацию заново) — тогда нажатия молча терялись.
+    publish_due(st)
     res = tg("getUpdates", {"timeout": 0, "limit": 100,
                             "allowed_updates": json.dumps(["callback_query"])})
     print(f"Апдейтов получено: {len(res['result'])}")
@@ -383,13 +384,11 @@ def preview():
         print(build_caption(it), "\n" + "-" * 40)
 
 
-def publish_now():
-    """Опубликовать указанный PDF сразу, без кнопки: python tools/tg_publish.py publish <путь.pdf>."""
-    pdf = sys.argv[2].strip()
-    st = load_state()
-    catalog = parse_catalog()
+def publish_pdf(st, pdf, catalog=None):
+    """Опубликовать PDF в канал, отметить в состоянии и убрать кнопки у его превью."""
+    catalog = catalog or parse_catalog()
     if pdf not in catalog or not (ROOT / pdf).exists():
-        sys.exit(f"Нет в каталоге сайта: {pdf}")
+        raise RuntimeError(f"Нет в каталоге сайта: {pdf}")
     it = catalog[pdf]
     msg = send_post(os.environ["TELEGRAM_CHANNEL_ID"], post_files(it))
     if pdf not in st["published"]:
@@ -397,14 +396,43 @@ def publish_now():
     st["log"].append({"pdf": pdf, "kind": it["kind"], "title": it["title"], "msg": msg,
                       "date": time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))})
     for sid in [k for k, e in st["pending"].items() if e["pdf"] == pdf]:
-        entry = st["pending"].pop(sid)
-        try:
-            mark(entry, "✅ Опубликовано в канале")
-        except Exception as e:
-            print("Не удалось обновить превью:", e)
-    save_state(st)
+        mark(st["pending"].pop(sid), "✅ Опубликовано в канале")
     print(f"Опубликовано: {pdf}")
 
 
+def publish_now():
+    """python tools/tg_publish.py publish <путь.pdf> — опубликовать сразу, без кнопки."""
+    st = load_state()
+    publish_pdf(st, sys.argv[2].strip())
+    save_state(st)
+
+
+def schedule():
+    """python tools/tg_publish.py schedule <путь.pdf> <ГГГГ-ММ-ДДTЧЧ:ММ> — поставить в очередь (время МСК).
+    Очередь разбирает poll (каждые 10 минут): файл выйдет при первой проверке после этого времени."""
+    pdf, at = sys.argv[2].strip(), sys.argv[3].strip()
+    time.strptime(at, "%Y-%m-%dT%H:%M")  # проверка формата
+    if pdf not in parse_catalog():
+        sys.exit(f"Нет в каталоге сайта: {pdf}")
+    st = load_state()
+    st["scheduled"] = [x for x in st["scheduled"] if x["pdf"] != pdf] + [{"pdf": pdf, "at": at}]
+    save_state(st)
+    print(f"Запланировано: {pdf} на {at} МСК")
+
+
+def publish_due(st):
+    """Выпустить из очереди всё, чьё время (МСК) уже наступило."""
+    now = time.strftime("%Y-%m-%dT%H:%M", time.gmtime(time.time() + 3 * 3600))
+    for item in sorted(st["scheduled"], key=lambda x: x["at"]):
+        if item["at"] <= now:
+            try:
+                publish_pdf(st, item["pdf"])
+            except Exception as e:
+                print(f"Не удалось опубликовать по расписанию {item['pdf']}: {e}")
+                continue
+            st["scheduled"].remove(item)
+            save_state(st)
+
+
 if __name__ == "__main__":
-    {"prepare": prepare, "poll": poll, "init-state": init_state, "preview": preview, "publish": publish_now}[sys.argv[1]]()
+    {"prepare": prepare, "poll": poll, "init-state": init_state, "preview": preview, "publish": publish_now, "schedule": schedule}[sys.argv[1]]()
