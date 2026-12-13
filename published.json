@@ -23,7 +23,8 @@
   "docs/konspekt-odnochleny.pdf",
   "docs/konspekt-mnogochleny.pdf",
   "docs/konspekt-fsu.pdf",
-  "oge-n/oge-11-grafiki.pdf"
+  "oge-n/oge-11-grafiki.pdf",
+  "ege-n/ege-01-planimetriya.pdf"
  ],
  "skipped": [],
  "pending": {
@@ -52,11 +53,6 @@
    "chat": "416843780",
    "msg": 55
   },
-  "b33c78405c": {
-   "pdf": "ege-n/ege-01-planimetriya.pdf",
-   "chat": "416843780",
-   "msg": 58
-  },
   "d237b759c9": {
    "pdf": "ege-n/ege-07-vychisleniya.pdf",
    "chat": "416843780",
@@ -81,6 +77,13 @@
    "title": "№11. Графики функций",
    "msg": 56,
    "date": "2026-12-12"
+  },
+  {
+   "pdf": "ege-n/ege-01-planimetriya.pdf",
+   "kind": "ege-nomer",
+   "title": "№1. Планиметрия",
+   "msg": 59,
+   "date": "2026-12-13"
   }
  ]
 }
