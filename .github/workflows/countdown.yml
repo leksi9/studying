@@ -31,6 +31,11 @@ jobs:
           if [ "$n" != "0" ] && [ "${{ inputs.force }}" != "true" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != '1'
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip != '1'
+        with:
+          ref: tg-state
+          path: state
       - uses: actions/setup-python@v5
         if: steps.guard.outputs.skip != '1'
         with:

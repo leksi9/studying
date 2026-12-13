@@ -10,12 +10,14 @@
 бот пишет админу в личку: проверь, утвердили ли даты.
 """
 import datetime as dt
+import html
 import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tg_publish import SITE, tg  # noqa: E402
+from tg_publish import STATE, parse_catalog, tg  # noqa: E402
+import json
 
 # Проект расписания ОГЭ-2027 (Минпросвещения и Рособрнадзор, окт. 2026).
 # Когда приказ утвердят — сверить дату и поставить CONFIRMED = True.
@@ -58,8 +60,27 @@ def post_text(days, today):
     elif weeks >= 1:
         lines.append(f"\nЭто {weeks} {plural(weeks, 'неделя', 'недели', 'недель')}. "
                      "Хороший момент решить один вариант на время и посмотреть, где теряются баллы.")
-    lines.append(f"\n📚 Конспекты: {SITE}\n{tags}")
+    nxt = coming_next(today)
+    if nxt:
+        lines.append(f"\n👇 Следом — {nxt}")
+    lines.append(f"\n{tags}")
     return "\n".join(lines)
+
+
+def coming_next(today):
+    """Что из очереди отложенных публикаций выйдет сегодня (для анонса в конце поста)."""
+    try:
+        st = json.loads(STATE.read_text(encoding="utf-8"))
+        catalog = parse_catalog()
+    except Exception:
+        return None
+    titles = []
+    for x in sorted(st.get("scheduled", []), key=lambda x: x["at"]):
+        if x["at"][:10] == today.isoformat() and x["pdf"] in catalog:
+            it = catalog[x["pdf"]]
+            prefix = {"nomer": "разбор ОГЭ по номерам", "ege-nomer": "разбор ЕГЭ по номерам"}.get(it["kind"], "")
+            titles.append(f"{prefix}: <b>{html.escape(it['title'])}</b>" if prefix else f"<b>{html.escape(it['title'])}</b>")
+    return "; ".join(titles) or None
 
 
 def main():
