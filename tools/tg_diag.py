@@ -23,7 +23,7 @@ m = plain("sendMessage", chat_id=ADMIN, text="🔧 Проверка кнопок
           reply_markup=json.dumps({"inline_keyboard": [[{"text": "🔧 Тест", "callback_data": "diagtest"}]]}))
 print("sent:", m.get("ok"), m.get("description"))
 last = None
-end = time.time() + 720
+end = time.time() + 240
 while time.time() < end:
     a = plain("getUpdates", timeout=0, limit=100, allowed_updates=json.dumps(["callback_query"]))
     try:
@@ -36,7 +36,6 @@ while time.time() < end:
         last = line
         for u in a.get("result") or []:
             cq = u.get("callback_query", {})
-            if cq.get("data") == "diagtest":
-                plain("answerCallbackQuery", callback_query_id=cq["id"], text="✅ Нажатие дошло до бота")
+            pass  # не отвечаем и не подтверждаем — пусть заберёт обычная проверка кнопок
     time.sleep(3)
 print("конец", time.strftime("%H:%M:%S"))
