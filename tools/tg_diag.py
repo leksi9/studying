@@ -23,7 +23,7 @@ m = plain("sendMessage", chat_id=ADMIN, text="🔧 Проверка кнопок
           reply_markup=json.dumps({"inline_keyboard": [[{"text": "🔧 Тест", "callback_data": "diagtest"}]]}))
 print("sent:", m.get("ok"), m.get("description"))
 last = None
-end = time.time() + 300
+end = time.time() + 720
 while time.time() < end:
     a = plain("getUpdates", timeout=0, limit=100, allowed_updates=json.dumps(["callback_query"]))
     try:
