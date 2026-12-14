@@ -24,7 +24,8 @@
   "docs/konspekt-mnogochleny.pdf",
   "docs/konspekt-fsu.pdf",
   "oge-n/oge-11-grafiki.pdf",
-  "ege-n/ege-01-planimetriya.pdf"
+  "ege-n/ege-01-planimetriya.pdf",
+  "oge-n/oge-01-05-listy.pdf"
  ],
  "skipped": [],
  "pending": {
@@ -72,11 +73,6 @@
    "pdf": "oge-n/oge-01-05-praktika.pdf",
    "chat": "416843780",
    "msg": 72
-  },
-  "2f757b6be8": {
-   "pdf": "oge-n/oge-01-05-listy.pdf",
-   "chat": "416843780",
-   "msg": 76
   }
  },
  "offset": 479597858,
@@ -94,12 +90,14 @@
    "title": "№1. Планиметрия",
    "msg": 59,
    "date": "2026-12-13"
-  }
- ],
- "scheduled": [
+  },
   {
    "pdf": "oge-n/oge-01-05-listy.pdf",
-   "at": "2026-12-14T09:16"
+   "kind": "nomer",
+   "title": "№1–5. Листы бумаги",
+   "msg": 63,
+   "date": "2026-12-14"
   }
- ]
+ ],
+ "scheduled": []
 }
