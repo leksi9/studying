@@ -30,7 +30,8 @@
   "oge-n/oge-01-05-kvartira.pdf"
  ],
  "skipped": [
-  "oge-n/oge-01-05-praktika.pdf"
+  "oge-n/oge-01-05-praktika.pdf",
+  "oge-n/oge-01-05-plan.pdf"
  ],
  "pending": {
   "3f243cc4bf": {
@@ -87,14 +88,9 @@
    "pdf": "oge-n/oge-01-05-shiny.pdf",
    "chat": "416843780",
    "msg": 96
-  },
-  "ee61e6113c": {
-   "pdf": "oge-n/oge-01-05-plan.pdf",
-   "chat": "416843780",
-   "msg": 99
   }
  },
- "offset": 479597873,
+ "offset": 479597874,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
