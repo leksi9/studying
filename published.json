@@ -27,7 +27,8 @@
   "ege-n/ege-01-planimetriya.pdf",
   "oge-n/oge-01-05-listy.pdf",
   "oge-n/oge-01-05-uchastok.pdf",
-  "oge-n/oge-01-05-kvartira.pdf"
+  "oge-n/oge-01-05-kvartira.pdf",
+  "t/zakony-sohraneniya/kartochki.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -89,18 +90,13 @@
    "chat": "416843780",
    "msg": 96
   },
-  "62fa519e47": {
-   "pdf": "t/zakony-sohraneniya/kartochki.pdf",
-   "chat": "416843780",
-   "msg": 104
-  },
   "19dba02b39": {
    "pdf": "dz/dz-zakony-sohraneniya.pdf",
    "chat": "416843780",
    "msg": 107
   }
  },
- "offset": 479597874,
+ "offset": 479597875,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -135,6 +131,13 @@
    "kind": "nomer",
    "title": "№1–5. Квартира",
    "msg": 68,
+   "date": "2026-12-17"
+  },
+  {
+   "pdf": "t/zakony-sohraneniya/kartochki.pdf",
+   "kind": "kartochki",
+   "title": "Законы сохранения импульса и энергии",
+   "msg": 71,
    "date": "2026-12-17"
   }
  ],
