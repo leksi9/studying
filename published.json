@@ -26,7 +26,8 @@
   "oge-n/oge-11-grafiki.pdf",
   "ege-n/ege-01-planimetriya.pdf",
   "oge-n/oge-01-05-listy.pdf",
-  "oge-n/oge-01-05-uchastok.pdf"
+  "oge-n/oge-01-05-uchastok.pdf",
+  "oge-n/oge-01-05-kvartira.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf"
@@ -82,11 +83,6 @@
    "chat": "416843780",
    "msg": 90
   },
-  "f19facab78": {
-   "pdf": "oge-n/oge-01-05-kvartira.pdf",
-   "chat": "416843780",
-   "msg": 93
-  },
   "35814ac15a": {
    "pdf": "oge-n/oge-01-05-shiny.pdf",
    "chat": "416843780",
@@ -98,7 +94,7 @@
    "msg": 99
   }
  },
- "offset": 479597872,
+ "offset": 479597873,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -127,6 +123,13 @@
    "title": "№1–5. Участок",
    "msg": 65,
    "date": "2026-12-15"
+  },
+  {
+   "pdf": "oge-n/oge-01-05-kvartira.pdf",
+   "kind": "nomer",
+   "title": "№1–5. Квартира",
+   "msg": 68,
+   "date": "2026-12-17"
   }
  ],
  "scheduled": []
