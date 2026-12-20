@@ -28,7 +28,8 @@
   "oge-n/oge-01-05-listy.pdf",
   "oge-n/oge-01-05-uchastok.pdf",
   "oge-n/oge-01-05-kvartira.pdf",
-  "t/zakony-sohraneniya/kartochki.pdf"
+  "t/zakony-sohraneniya/kartochki.pdf",
+  "oge-n/oge-01-05-plan.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -144,6 +145,13 @@
    "title": "Законы сохранения импульса и энергии",
    "msg": 71,
    "date": "2026-12-17"
+  },
+  {
+   "pdf": "oge-n/oge-01-05-plan.pdf",
+   "kind": "nomer",
+   "title": "№1–5. План местности",
+   "msg": 76,
+   "date": "2026-12-20"
   }
  ],
  "scheduled": []
