@@ -29,7 +29,8 @@
   "oge-n/oge-01-05-uchastok.pdf",
   "oge-n/oge-01-05-kvartira.pdf",
   "t/zakony-sohraneniya/kartochki.pdf",
-  "oge-n/oge-01-05-plan.pdf"
+  "oge-n/oge-01-05-plan.pdf",
+  "ege-n/ege-02-vektory.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -100,14 +101,9 @@
    "pdf": "docs/konspekt-trigonometriya-8.pdf",
    "chat": "416843780",
    "msg": 111
-  },
-  "d932c1fd3b": {
-   "pdf": "ege-n/ege-02-vektory.pdf",
-   "chat": "416843780",
-   "msg": 114
   }
  },
- "offset": 479597875,
+ "offset": 479597876,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -156,6 +152,13 @@
    "kind": "nomer",
    "title": "№1–5. План местности",
    "msg": 76,
+   "date": "2026-12-20"
+  },
+  {
+   "pdf": "ege-n/ege-02-vektory.pdf",
+   "kind": "ege-nomer",
+   "title": "№2. Векторы",
+   "msg": 78,
    "date": "2026-12-20"
   }
  ],
