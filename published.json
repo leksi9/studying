@@ -30,7 +30,8 @@
   "oge-n/oge-01-05-kvartira.pdf",
   "t/zakony-sohraneniya/kartochki.pdf",
   "oge-n/oge-01-05-plan.pdf",
-  "ege-n/ege-02-vektory.pdf"
+  "ege-n/ege-02-vektory.pdf",
+  "oge-n/oge-01-05-pech.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -101,14 +102,9 @@
    "pdf": "docs/konspekt-trigonometriya-8.pdf",
    "chat": "416843780",
    "msg": 111
-  },
-  "f24c145b25": {
-   "pdf": "oge-n/oge-01-05-pech.pdf",
-   "chat": "416843780",
-   "msg": 118
   }
  },
- "offset": 479597876,
+ "offset": 479597877,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -165,6 +161,13 @@
    "title": "№2. Векторы",
    "msg": 78,
    "date": "2026-12-20"
+  },
+  {
+   "pdf": "oge-n/oge-01-05-pech.pdf",
+   "kind": "nomer",
+   "title": "№1–5. Печь для бани",
+   "msg": 81,
+   "date": "2026-12-22"
   }
  ],
  "scheduled": []
