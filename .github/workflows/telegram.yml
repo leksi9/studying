@@ -17,17 +17,30 @@ on:
       - "dz/index.html"
   workflow_dispatch:
 
+# Своя группа, не tg-state: иначе ежеминутные «кнопки» отменяют превью, пока оно ждёт в очереди.
+# Чтобы не писать published.json одновременно с «кнопками», сначала ждём, пока они закончат;
+# а «кнопки», пока идут превью, сами пропускают запуск.
 concurrency:
-  group: tg-state
+  group: tg-prepare
   cancel-in-progress: false
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   prepare:
     runs-on: ubuntu-latest
     steps:
+      - name: Дождаться, пока закончат «кнопки»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 36); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/telegram-poll.yml/runs?status=in_progress" --jq '.total_count')
+            [ "$n" = "0" ] && exit 0
+            echo "«Кнопки» ещё идут ($n), жду…"; sleep 5
+          done
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
@@ -49,4 +62,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet || git commit -m "Превью отправлены"
-          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state
+          for i in 1 2 3 4 5; do git pull --rebase -q origin tg-state && git push origin HEAD:tg-state && exit 0; sleep 5; done; exit 1

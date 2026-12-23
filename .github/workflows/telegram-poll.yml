@@ -23,6 +23,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   poll:
@@ -34,8 +35,17 @@ jobs:
         with:
           ref: tg-state
           path: state
+      - name: Не идут ли сейчас превью
+        id: busy
+        if: inputs.pdf == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/telegram.yml/runs?status=in_progress" --jq '.total_count')
+          if [ "$n" != "0" ]; then echo "Идут превью — этот запуск пропускаю, следующий через минуту"; echo "busy=1" >> "$GITHUB_OUTPUT"; fi
       - name: Есть ли что ждать
         id: check
+        if: steps.busy.outputs.busy != '1'
         run: python -c "import json,sys; s=json.load(open('state/published.json')); print('pending=' + ('1' if s.get('pending') or s.get('scheduled') or '${{ inputs.pdf }}' else '0'))" >> "$GITHUB_OUTPUT"
       - if: steps.check.outputs.pending == '1'
         uses: actions/setup-python@v5
@@ -59,4 +69,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git diff --cached --quiet || git commit -m "Обработаны кнопки публикации"
-          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state
+          for i in 1 2 3 4 5; do git pull --rebase -q origin tg-state && git push origin HEAD:tg-state && exit 0; sleep 5; done; exit 1

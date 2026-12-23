@@ -10,8 +10,10 @@ on:
         type: boolean
         default: false
 
+# Своя группа, не tg-state: «кнопки» запускаются каждую минуту, и GitHub отменял квиз,
+# пока тот ждал в общей очереди (так пропали квизы 19.12 и 22.12). Квиз пишет только quiz-posted.json.
 concurrency:
-  group: tg-state
+  group: tg-quiz
   cancel-in-progress: false
 
 permissions:
@@ -59,4 +61,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add quiz-posted.json
           git diff --cached --quiet || git commit -m "Викторина опубликована"
-          git pull --rebase -q origin tg-state && git push origin HEAD:tg-state
+          for i in 1 2 3 4 5; do git pull --rebase -q origin tg-state && git push origin HEAD:tg-state && exit 0; sleep 5; done; exit 1
