@@ -32,7 +32,8 @@
   "oge-n/oge-01-05-plan.pdf",
   "ege-n/ege-02-vektory.pdf",
   "oge-n/oge-01-05-pech.pdf",
-  "oge-n/oge-01-05-tarify.pdf"
+  "oge-n/oge-01-05-tarify.pdf",
+  "oge-n/oge-21-tekstovye.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -119,11 +120,6 @@
    "chat": "416843780",
    "msg": 132
   },
-  "81727255b1": {
-   "pdf": "oge-n/oge-21-tekstovye.pdf",
-   "chat": "416843780",
-   "msg": 135
-  },
   "c45622a976": {
    "pdf": "ege-n/ege-10-tekstovye.pdf",
    "chat": "416843780",
@@ -155,7 +151,7 @@
    "msg": 151
   }
  },
- "offset": 479597878,
+ "offset": 479597879,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -226,6 +222,13 @@
    "title": "№1–5. Тарифы",
    "msg": 83,
    "date": "2026-12-24"
+  },
+  {
+   "pdf": "oge-n/oge-21-tekstovye.pdf",
+   "kind": "nomer",
+   "title": "№21. Текстовые задачи",
+   "msg": 90,
+   "date": "2026-12-27"
   }
  ],
  "scheduled": []
