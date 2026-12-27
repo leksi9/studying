@@ -33,7 +33,8 @@
   "ege-n/ege-02-vektory.pdf",
   "oge-n/oge-01-05-pech.pdf",
   "oge-n/oge-01-05-tarify.pdf",
-  "oge-n/oge-21-tekstovye.pdf"
+  "oge-n/oge-21-tekstovye.pdf",
+  "ege-n/ege-03-stereometriya.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -69,11 +70,6 @@
    "pdf": "ege-n/ege-07-vychisleniya.pdf",
    "chat": "416843780",
    "msg": 62
-  },
-  "5426554fbe": {
-   "pdf": "ege-n/ege-03-stereometriya.pdf",
-   "chat": "416843780",
-   "msg": 65
   },
   "fbcf7c43ce": {
    "pdf": "ege-n/ege-08-proizvodnaya.pdf",
@@ -228,6 +224,13 @@
    "kind": "nomer",
    "title": "№21. Текстовые задачи",
    "msg": 90,
+   "date": "2026-12-27"
+  },
+  {
+   "pdf": "ege-n/ege-03-stereometriya.pdf",
+   "kind": "ege-nomer",
+   "title": "№3. Стереометрия",
+   "msg": 92,
    "date": "2026-12-27"
   }
  ],
