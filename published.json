@@ -34,7 +34,8 @@
   "oge-n/oge-01-05-pech.pdf",
   "oge-n/oge-01-05-tarify.pdf",
   "oge-n/oge-21-tekstovye.pdf",
-  "ege-n/ege-03-stereometriya.pdf"
+  "ege-n/ege-03-stereometriya.pdf",
+  "oge-n/oge-20-uravneniya.pdf"
  ],
  "skipped": [
   "oge-n/oge-01-05-praktika.pdf",
@@ -101,11 +102,6 @@
    "chat": "416843780",
    "msg": 111
   },
-  "8423786dc8": {
-   "pdf": "oge-n/oge-20-uravneniya.pdf",
-   "chat": "416843780",
-   "msg": 126
-  },
   "8ce9ea4048": {
    "pdf": "ege-n/ege-05-teoremy-veroyatnostey.pdf",
    "chat": "416843780",
@@ -147,7 +143,7 @@
    "msg": 151
   }
  },
- "offset": 479597879,
+ "offset": 479597880,
  "log": [
   {
    "pdf": "oge-n/oge-11-grafiki.pdf",
@@ -232,6 +228,13 @@
    "title": "№3. Стереометрия",
    "msg": 92,
    "date": "2026-12-27"
+  },
+  {
+   "pdf": "oge-n/oge-20-uravneniya.pdf",
+   "kind": "nomer",
+   "title": "№20. Уравнения, неравенства, системы",
+   "msg": 95,
+   "date": "2026-12-28"
   }
  ],
  "scheduled": []
